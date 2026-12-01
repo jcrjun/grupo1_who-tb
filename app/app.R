@@ -1,73 +1,52 @@
-#app.R - esqueleto do aplicativo Shiny (10 abas)
-#AINDA SEM DADOS: por enquanto não precisa rodar.
-#para criar uma aba nova: copie aba01_panorama.R, troque o número, e substitua o "aba_vazia" da aba aqui embaixo (no ui) e descomente
-#a linha da aba no server. Só o app.R é compartilhado, então alterações aqui devem ser pequenas e enviadas rápido por Pull Request.
+# =============================================================================
+# Carga global de tuberculose (OMS, 2000-2023) - aplicativo Shiny
+# CE302 - Trabalho final | dados: TidyTuesday 2025-11-11 (OMS)
+# Pacotes, dados e funções compartilhadas: R/00_utils.R; uma aba por módulo em R/mod_*.R
+# =============================================================================
 
-library(shiny)
-library(shinydashboard)
-library(ggplot2)
-library(ggiraph)
-library(DT)
+texto_sobre <- tagList(
+  h5("Dados e métodos"),
+  p("Estimativas de carga de tuberculose da OMS (Global TB Programme) para 215 países e territórios, ",
+    "2000–2023, distribuídas pelo projeto TidyTuesday (11/11/2025). Incidência e mortalidade são ",
+    "estimativas modeladas pela OMS, não contagens observadas. Taxas globais e regionais são calculadas ",
+    "a partir das somas de casos e população (nunca pela média das taxas dos países)."),
+  p("Métodos: regressão log-linear (variação % anual com IC 95%), Kruskal-Wallis com ε², teste de Dunn ",
+    "com correção de Holm, correlação de Spearman e modelo misto com intercepto aleatório por país ",
+    "(nlme). Associações são ecológicas e não indicam causalidade. A taxa de detecção pode passar de 100%."),
+  p("O aplicativo reproduz as análises do relatório científico que o acompanha."),
+  h5("Declaração de uso de IA"),
+  p("Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para estruturar o código ",
+    "em R, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, ",
+    "a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores."),
+  h5("Autores"),
+  p("Amanda Cyntia Lima Fonseca Rodrigues, João Vitor Faria Cardoso, José Carlos Rodrigues Junior e ",
+    "Gustavo Spier Fagundes. Docentes: Deisy Morselli Gysi e Wagner Hugo Bonat."))
 
-#Carrega os arquivos da pasta R/ (funções e abas)
-for (arq in list.files("R", pattern = "^(funcoes|aba).*\\.R$",
-                       full.names = TRUE)) {
-  source(arq, encoding = "UTF-8")
-}
-
-#DADOS
-#ARQUIVO AQUI QUANDO TIVER: banco tratado (gerado por R/01_limpeza.R)
-#dados <- readRDS("dados/who_tb_tratado.rds")
-
-#Aba ainda não construída
-aba_vazia <- function(titulo) {
-  box(title = titulo, width = 12, status = "warning", "Em construção.")
-}
-
-ui <- dashboardPage(
-  dashboardHeader(title = "Tuberculose no mundo"),
-  dashboardSidebar(
-    sidebarMenu(
-      id = "menu",
-      menuItem("1. Panorama global",          tabName = "aba01", icon = icon("globe")),
-      menuItem("2. Tendência no tempo",       tabName = "aba02", icon = icon("chart-line")),
-      menuItem("3. Mapa mundial",             tabName = "aba03", icon = icon("map")),
-      menuItem("4. Ranking de países",        tabName = "aba04", icon = icon("list")),
-      menuItem("5. Comparação entre regiões", tabName = "aba05", icon = icon("chart-bar")),
-      menuItem("6. Mortalidade e HIV",        tabName = "aba06", icon = icon("heart")),
-      menuItem("7. Detecção x letalidade",    tabName = "aba07", icon = icon("search")),
-      menuItem("8. Relação entre variáveis",  tabName = "aba08", icon = icon("chart-bar")),
-      menuItem("9. Perfil de um país",        tabName = "aba09", icon = icon("flag")),
-      menuItem("10. Inferência",              tabName = "aba10", icon = icon("calculator"))
-    )
-  ),
-  dashboardBody(
-    tabItems(
-      tabItem("aba01", aba01_ui("aba01")),
-      tabItem("aba02", aba_vazia("2. Tendência no tempo")),
-      tabItem("aba03", aba_vazia("3. Mapa mundial")),
-      tabItem("aba04", aba_vazia("4. Ranking de países")),
-      tabItem("aba05", aba_vazia("5. Comparação entre regiões")),
-      tabItem("aba06", aba_vazia("6. Mortalidade com e sem HIV")),
-      tabItem("aba07", aba_vazia("7. Detecção de casos x letalidade")),
-      tabItem("aba08", aba_vazia("8. Relação entre variáveis")),
-      tabItem("aba09", aba_vazia("9. Perfil de um país")),
-      tabItem("aba10", aba_vazia("10. Inferência"))
-    )
-  )
-)
+ui <- page_navbar(
+  title = "Tuberculose no mundo (OMS, 2000–2023)",
+  id = "nav", fillable = FALSE, window_title = "TB OMS",
+  theme = bs_theme(version = 5, bootswatch = "yeti", primary = "#2C6E9B"),
+  nav_panel("1. Panorama",            mod_panorama_ui("p1")),
+  nav_panel("2. Regiões no tempo",    mod_regioes_ui("p2")),
+  nav_panel("3. Tendências",          mod_tendencias_ui("p3")),
+  nav_panel("4. Pandemia",            mod_pandemia_ui("p4")),
+  nav_panel("5. Comparação",          mod_comparacao_ui("p5")),
+  nav_panel("6. TB e HIV",            mod_hiv_ui("p6")),
+  nav_panel("7. Detecção",            mod_deteccao_ui("p7")),
+  nav_panel("8. Mapa",                mod_mapa_ui("p8")),
+  nav_panel("9. Rankings",            mod_rankings_ui("p9")),
+  nav_panel("10. Perfil do país",     mod_pais_ui("p10")),
+  nav_spacer(),
+  nav_item(actionLink("sobre", "Sobre")),
+  footer = div(class = "text-center text-muted small p-3", fonte))
 
 server <- function(input, output, session) {
-  aba01_server("aba01")
-  # aba02_server("aba02")   #descomentar quando a aba existir
-  # aba03_server("aba03")
-  # aba04_server("aba04")
-  # aba05_server("aba05")
-  # aba06_server("aba06")
-  # aba07_server("aba07")
-  # aba08_server("aba08")
-  # aba09_server("aba09")
-  # aba10_server("aba10")
+  mod_panorama_server("p1");   mod_regioes_server("p2");  mod_tendencias_server("p3")
+  mod_pandemia_server("p4");   mod_comparacao_server("p5"); mod_hiv_server("p6")
+  mod_deteccao_server("p7");   mod_mapa_server("p8");     mod_rankings_server("p9")
+  mod_pais_server("p10")
+  observeEvent(input$sobre, showModal(modalDialog(texto_sobre, title = "Sobre o aplicativo",
+                                                  easyClose = TRUE, footer = modalButton("Fechar"))))
 }
 
 shinyApp(ui, server)
