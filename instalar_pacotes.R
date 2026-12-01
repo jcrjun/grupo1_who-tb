@@ -1,7 +1,7 @@
-#rodar UMA vez em cada computador (botão "Source").
-pacotes <- c("shiny", "shinydashboard", "ggplot2", "ggiraph", "DT",
-             "readr", "knitr", "rsconnect",
-             "sf", "rnaturalearth", "rnaturalearthdata")  #sf e mapas: aba 3
+# Rodar UMA vez em cada computador (botão "Source").
+# Instala os pacotes usados pelo relatório e pelo app. Pode demorar vários minutos.
+pacotes <- c("tidyverse", "plotly", "maps", "countrycode", "broom", "nlme",
+             "scales", "RColorBrewer", "knitr", "rmarkdown",
+             "shiny", "bslib", "DT", "rsconnect")
 
 install.packages(pacotes)
-#se aparecer pedindo para reiniciar o R, aceite. Se aparecer perguntando sobre instalar a partir de codigo fonte ou algo do tipo, clica em não.
