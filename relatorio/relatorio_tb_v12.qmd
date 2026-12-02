@@ -162,7 +162,7 @@ em que $M_{it}$ é a mortalidade por 100 mil, $D_{it}$ a taxa de detecção (%) 
 
 ## Reprodutibilidade {#sec-reprod}
 
-As análises foram feitas em R [@rcore2022], com os pacotes do `tidyverse` [@wickham2019], `broom`, `nlme`, `countrycode` e `plotly`. Os mapas usam polígonos do pacote `maps` combinados aos códigos ISO3 do `countrycode`; países sem correspondência ou sem dado aparecem em cinza. As figuras interativas (animação e mapa) foram feitas com `plotly` e funcionam na versão HTML do relatório. O relatório é dinâmico (Quarto): tabelas, figuras e os números do texto são gerados pelo código, disponível no repositório do projeto.
+As análises foram feitas em R [@rcore2022], com os pacotes do `tidyverse` [@wickham2019], `broom`, `nlme`, `countrycode` e `plotly`. Os mapas usam polígonos do pacote `maps` combinados aos códigos ISO3 do `countrycode`; países sem correspondência ou sem dado aparecem em cinza. As figuras interativas (animação e mapa) foram feitas com `plotly` e funcionam na versão HTML do relatório. O relatório é dinâmico (Quarto): tabelas, figuras e os números do texto são gerados pelo código, disponível no repositório do projeto. As figuras e tabelas são construídas no script `analysis_tb_v12.R`, carregado no início do relatório; por isso, os trechos de código exibidos ao longo do texto mostram apenas a chamada do objeto (por exemplo, `g1`). O código completo está reproduzido no Apêndice (@sec-codigo).
 
 # Resultados e Discussão {#sec-resultados}
 
@@ -276,7 +276,7 @@ knitr::kable(tab_tend, align = "llccc")
 IC: intervalo de confiança; os valores vêm do coeficiente do ano na regressão log-linear. Fonte: OMS.
 :::
 
-A variação anual global entre 2015 e 2023 evidencia a ruptura causada pela pandemia (@fig-ruptura). Entre 2016 e 2019, a mortalidade caía entre 5,6% e 6,5% ao ano. Em 2020, ela aumentou `r pc(rup$var_mort[rup$year == 2020])` e ficou praticamente estável em 2021 (`r pc(rup$var_mort[rup$year == 2021])`), retomando a queda em 2022 (`r pc(rup$var_mort[rup$year == 2022])`) e 2023 (`r pc(rup$var_mort[rup$year == 2023])`). A incidência, que vinha caindo entre 2% e 3% ao ano, subiu `r pc(rup$var_inc[rup$year == 2021])` em 2021 e `r pc(rup$var_inc[rup$year == 2022])` em 2022, e ficou praticamente estável em 2023 (`r pc(rup$var_inc[rup$year == 2023])`). Isso é coerente com a descrição de que os serviços de TB foram desproporcionalmente afetados pela COVID-19 [@pai2022] e com a redução do diagnóstico nesses anos, que a OMS aponta como distância de cerca de 4 milhões entre casos estimados e notificados em 2020–2021, caindo para cerca de 2,7 milhões em 2023 [@who2024]. Como as séries são estimativas modeladas, parte da ruptura reflete também como a OMS incorpora a queda de notificações nos modelos, e os dados aqui analisados não permitem separar o efeito real da pandemia do efeito dos métodos de estimativa.
+A variação anual global entre 2015 e 2023 evidencia a ruptura causada pela pandemia (@fig-ruptura). Entre 2016 e 2019, a mortalidade caía entre `r pc(min(abs(rup$var_mort[rup$year %in% 2016:2019])))` e `r pc(max(abs(rup$var_mort[rup$year %in% 2016:2019])))` ao ano. Em 2020, ela aumentou `r pc(rup$var_mort[rup$year == 2020])` e ficou praticamente estável em 2021 (`r pc(rup$var_mort[rup$year == 2021])`), retomando a queda em 2022 (`r pc(rup$var_mort[rup$year == 2022])`) e 2023 (`r pc(rup$var_mort[rup$year == 2023])`). A incidência, que vinha caindo entre `r pc(min(abs(rup$var_inc[rup$year %in% 2016:2019])))` e `r pc(max(abs(rup$var_inc[rup$year %in% 2016:2019])))` ao ano, subiu `r pc(rup$var_inc[rup$year == 2021])` em 2021 e `r pc(rup$var_inc[rup$year == 2022])` em 2022, e ficou praticamente estável em 2023 (`r pc(rup$var_inc[rup$year == 2023])`). Isso é coerente com a descrição de que os serviços de TB foram desproporcionalmente afetados pela COVID-19 [@pai2022] e com a redução do diagnóstico nesses anos, que a OMS aponta como distância de cerca de 4 milhões entre casos estimados e notificados em 2020–2021, caindo para cerca de 2,7 milhões em 2023 [@who2024]. Como as séries são estimativas modeladas, parte da ruptura reflete também como a OMS incorpora a queda de notificações nos modelos, e os dados aqui analisados não permitem separar o efeito real da pandemia do efeito dos métodos de estimativa.
 
 ```{r}
 #| label: fig-ruptura
@@ -408,7 +408,7 @@ anim_cdr
 Cada bolha é um país; o tamanho é proporcional à população; a cor indica a região da OMS. Fonte: OMS.
 :::
 
-O modelo misto, que usa todos os anos, confirma a associação (@tbl-modelo). Cada aumento de 1 ponto percentual na detecção associou-se a uma variação de `r f(pct1["est."])`% (IC 95%: `r f(pct1["lower"])`; `r f(pct1["upper"])`) na mortalidade, ajustando por ano; um aumento de 10 pontos percentuais corresponde a `r f(pct10["est."])`%. O efeito do ano indica variação média de `r f(pct_ano_m)`% ao ano na mortalidade, com a detecção mantida constante. A correlação intraclasse foi de `r f(icc)`, isto é, mais de 95% da variação da mortalidade vem de diferenças *entre* países (nível basal de cada país), e não de variações ao longo do tempo dentro do mesmo país.
+O modelo misto, que usa todos os anos, confirma a associação (@tbl-modelo). Cada aumento de 1 ponto percentual na detecção associou-se a uma variação de `r f(pct1["est."])`% (IC 95%: `r f(pct1["lower"])`; `r f(pct1["upper"])`) na mortalidade, ajustando por ano; um aumento de 10 pontos percentuais corresponde a `r f(pct10["est."])`%. O efeito do ano indica variação média de `r f(pct_ano_m)`% ao ano na mortalidade, com a detecção mantida constante. A correlação intraclasse foi de `r f(icc)`, isto é, cerca de `r round(icc * 100)`% da variação da mortalidade vem de diferenças *entre* países (nível basal de cada país), e não de variações ao longo do tempo dentro do mesmo país.
 
 ```{r}
 #| label: tbl-modelo
@@ -522,7 +522,7 @@ A região das Américas inclui o Brasil. Fonte: OMS.
 
 ## Limitações {#sec-limitacoes}
 
-Os resultados devem ser lidos com as seguintes limitações. Primeiro, incidência e mortalidade são estimativas modeladas pela OMS, com incerteza que não foi propagada para as análises, e que podem ser revisadas em edições futuras [@who2024]. Segundo, o painel é desbalanceado, e as análises de 2023 usam uma linha por país, com `r nrow(d23) - sum(!is.na(d23$c_cdr))` países sem taxa de detecção. Terceiro, a taxa de detecção ultrapassa 100% em `r n_cdr100` países em 2023, o que reflete erros na estimativa de incidência, notificações de casos de anos anteriores ou de fora do período, e não uma detecção "excessiva"; esses valores foram mantidos como fornecidos. Quarto, as associações são ecológicas e não causais, e a letalidade é parcialmente mecânica, pois deriva da razão entre mortalidade e incidência estimadas. Quinto, a proporção de mortes associadas ao HIV foi calculada como razão entre a mortalidade por TB-HIV e a total; a diferença máxima em relação à soma dos componentes foi de 1,62% (em 2020), com efeito desprezível nos resultados. Sexto, o modelo misto usa intercepto aleatório e não modela autocorrelação temporal nem efeitos de região, e a pandemia não foi tratada como variável explícita. Por fim, não foram incluídos fatores de risco relevantes para a TB, como tabagismo, consumo de álcool e diabetes, nem a resistência a medicamentos [@farhat2024].
+Os resultados devem ser lidos com as seguintes limitações. Primeiro, incidência e mortalidade são estimativas modeladas pela OMS, com incerteza que não foi propagada para as análises, e que podem ser revisadas em edições futuras [@who2024]. Segundo, o painel é desbalanceado, e as análises de 2023 usam uma linha por país, com `r nrow(d23) - sum(!is.na(d23$c_cdr))` países sem taxa de detecção. Terceiro, a taxa de detecção ultrapassa 100% em `r n_cdr100` países em 2023, o que reflete erros na estimativa de incidência, notificações de casos de anos anteriores ou de fora do período, e não uma detecção "excessiva"; esses valores foram mantidos como fornecidos. Quarto, as associações são ecológicas e não causais, e a letalidade é parcialmente mecânica, pois deriva da razão entre mortalidade e incidência estimadas. Quinto, a proporção de mortes associadas ao HIV foi calculada como razão entre a mortalidade por TB-HIV e a total; a diferença máxima em relação à soma dos componentes foi de `r f(max_dif_pct)`% (em `r ano_max_dif`), com efeito desprezível nos resultados. Sexto, o modelo misto usa intercepto aleatório e não modela autocorrelação temporal nem efeitos de região, e a pandemia não foi tratada como variável explícita. Por fim, não foram incluídos fatores de risco relevantes para a TB, como tabagismo, consumo de álcool e diabetes, nem a resistência a medicamentos [@farhat2024].
 
 # Conclusão {#sec-conclusao}
 
@@ -536,7 +536,7 @@ Esses resultados se referem a dados até 2023, anteriores aos cortes recentes no
 
 # Declaração de uso de IA {.unnumbered}
 
-Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para estruturar o código em R, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores. <!-- AJUSTAR conforme o uso real do grupo -->
+Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para tirar dúvidas sobre pacotes do R, Git e GitHub, organizar o código e o repositório, montar o script de instalação dos pacotes, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores, que também tomaram todas as decisões e escolhas do trabalho.
 
 # Apêndice: comparações par a par (Dunn) {#sec-apendice}
 
@@ -546,6 +546,18 @@ Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para
 tab_dunn("e_mort_100k", "mortalidade")
 tab_dunn("e_inc_100k",  "incidência")
 tab_dunn("c_cdr",       "taxa de detecção")
+```
+
+# Apêndice: código da análise {#sec-codigo}
+
+O código completo das análises, tabelas e figuras deste relatório está no script `analysis_tb_v12.R`, reproduzido abaixo e disponível no repositório do projeto.
+
+```{r}
+#| label: codigo-analise
+#| file: analysis_tb_v12.R
+#| eval: false
+#| code-fold: true
+#| code-summary: "Ver o script de análise completo"
 ```
 
 # Referências {.unnumbered}
