@@ -290,7 +290,7 @@ rup_long <- rup |>
   pivot_longer(c(var_inc, var_mort), names_to = "ind", values_to = "var") |>
   mutate(ind = ifelse(ind == "var_inc", "Incidência", "Mortalidade"))
 
-  # (c) figura 4 (#both options#)
+  # (c) figura 4
 
     # rótulos de 2020 a 2023, com deslocamento manual (dx = lado, dy = altura)
 rotulos <- rup_long |> filter(year >= 2020) |>
@@ -328,7 +328,7 @@ g3 <- g3 + labs(title = "Ruptura em 2020-2021 na trajetória global",
   subtitle = "Variação percentual anual global da incidência e da mortalidade, 2015-2023", caption = fonte)
 g3
 
-  # tabela 6 de apoio a figura 4: taxas e variação anual global, 2015-2023 (#both options#)
+  # tabela 6 de apoio a figura 4: taxas e variação anual global, 2015-2023
 tab_rup <- global |> arrange(year) |>
   mutate(var_inc  = (inc  / lag(inc)  - 1) * 100,
          var_mort = (mort / lag(mort) - 1) * 100) |>
@@ -393,7 +393,7 @@ dunn <- function(x, g) {
 dunn_res <- map(vars, \(v) dunn(d23[[v]], d23$regiao)) |> set_names(vars)
 dunn_res$e_mort_100k
 
-  # (b) tabelas 8, 9 e 10 de apoio: dunn par a par (#both options#)
+  # (b) tabelas 8, 9 e 10 de apoio: dunn par a par
     #(vai para o apêndice do relatório)
 fp <- function(p) ifelse(p < 0.001, "<0,001", format(round(p, 3), decimal.mark = ","))
 
@@ -484,7 +484,7 @@ g_viol <- d23 |>
                plot.margin = margin(10, 25, 10, 10))
 g_viol
 
-  # (d3) figura 5c: densidade da incidência por região (#both options#)
+  # (d3) figura 5c: densidade da incidência por região
 g_dens <- d23 |>
   filter(e_inc_100k > 0) |>
   ggplot(aes(e_inc_100k, color = regiao, fill = regiao)) +
@@ -498,7 +498,7 @@ g_dens <- d23 |>
   tema + theme(legend.position = "bottom", plot.margin = margin(10, 25, 10, 10))
 g_dens
 
-  # (e) figura 6: dunn par a par em mapa de calor (#both options#)
+  # (e) figura 6: dunn par a par em mapa de calor
     #figura no texto, tabela no apêndice)
 dunn_fig <- map_dfr(vars, \(v) dunn_res[[v]] |> mutate(var = v)) |>
   mutate(var = factor(recode(var,
@@ -539,7 +539,7 @@ tab4 <- reg |> filter(year %in% c(2000, 2010, 2023)) |>
   pivot_wider(names_from = year, values_from = prop_hiv, names_prefix = "pct_")
 tab4
 
-  # figura 7: % das mortes associadas ao hiv por região (#both options#)
+  # figura 7: % das mortes associadas ao hiv por região
     # dados: regiões com a mesma ordem/cores da figura 2 ('ordem' vem do bloco da figura 2)
 dados_g5 <- reg |> mutate(regiao = factor(regiao, levels = ordem))
 
@@ -569,7 +569,7 @@ g5 <- g5 + labs(title = "Peso do HIV na mortalidade por TB varia muito entre reg
   subtitle = "% das mortes por TB associadas ao HIV, 2000-2023", caption = fonte)
 g5
 
-    # tabela 12 de apoio a figura 7: % de mortes associadas ao hiv (#both options#)
+    # tabela 12 de apoio a figura 7: % de mortes associadas ao hiv
 tab_hiv <- bind_rows(
   reg |> select(regiao, year, prop_hiv),
   global |> transmute(regiao = "Mundo", year, prop_hiv)) |>
@@ -613,7 +613,7 @@ testes <- tibble(par = c("c_cdr ~ e_mort_100k", "c_cdr ~ cfr", "c_cdr ~ e_inc_10
   })) |> unnest(res) |> select(par, rho = estimate, p.value)
 testes
 
-    # tabela 13 de apoio: spearman por par de variáveis, 2023 (#both options#)
+    # tabela 13 de apoio: spearman por par de variáveis, 2023
 tab_cor <- testes |>
   mutate(n = map_int(par, \(p) {
     v <- str_split(p, " ~ ")[[1]]
@@ -632,7 +632,7 @@ knitr::kable(tab_cor, align = "lccc",
              caption = "Correlação de Spearman entre a taxa de detecção e
              indicadores de carga, 2023 (n = países).")
 
-    # figura 8: detecção x mortalidade em 2023 (#both options#)
+    # figura 8: detecção x mortalidade em 2023
       # rótulo com o rho da relação detecção x mortalidade (vem de 'testes')
 rho_m  <- testes |> filter(par == "c_cdr ~ e_mort_100k")
 rotulo <- paste0("ρ de Spearman = ", f(rho_m$rho),
@@ -667,7 +667,7 @@ g6 <- d23 |> filter(!is.na(c_cdr), e_mort_100k > 0) |>
         legend.box.just = "top",
         legend.spacing.x = unit(0.8, "cm"),
         panel.grid.minor = element_blank()) +
-  guides(color = guide_legend(nrow = 1, order = 1, override.aes = list(size = 3)),
+  guides(color = guide_legend(nrow = 2, order = 1, override.aes = list(size = 3)),
          size  = guide_legend(order = 2))
 g6 <- g6 + labs(title = "Mais detecção, menos mortalidade (associação, não causalidade)",
   subtitle = "Países em 2023; correlação de Spearman", caption = fonte)
@@ -789,7 +789,7 @@ g_mapa_var <- g_mapa_var + labs(title = "Variação da incidência entre 2022 e 
 g_mapa_var
 
   # tabela 15 de apoio a figura 14: maiores aumentos e quedas da incidência, 2022 -> 2023
-    # (#both options#)
+
 var_pais <- tb |> filter(year %in% c(2022, 2023)) |>
   select(country, regiao, year, e_inc_100k, e_inc_num) |>
   pivot_wider(names_from = year, values_from = c(e_inc_100k, e_inc_num)) |>
@@ -818,7 +818,7 @@ ranking <- d23 |>
 ranking |> filter(country == "Brazil") |>
   select(country, regiao, e_inc_100k, rank_mundo, rank_regiao)
 
-  # figuras 15 e 16: países com maior incidência (taxa) e maior número de casos, 2023 (#both options#)
+  # figuras 15 e 16: países com maior incidência (taxa) e maior número de casos, 2023
     # posição do brasil nos dois rankings (para as notas de rodapé)
 br <- ranking |> filter(country == "Brazil")
 rank_casos_br <- d23 |> mutate(r = rank(-e_inc_num, ties.method = "min")) |>
@@ -865,7 +865,7 @@ g_top_casos <- g_top_casos + labs(title = "Países com mais casos estimados, 202
   subtitle = "Top 10, em milhões de casos", caption = fonte)
 g_top_casos
 
-  # tabela 16 de apoio a figura 15: 10 países com maior incidência (#both options#)
+  # tabela 16 de apoio a figura 15: 10 países com maior incidência
 top10 <- ranking |> arrange(rank_mundo) |> slice_head(n = 10) |>
   transmute(`Posição` = rank_mundo, `País` = country, `Região` = regiao,
             `Incidência (por 100 mil)`  = f(e_inc_100k),
@@ -875,7 +875,7 @@ top10 <- ranking |> arrange(rank_mundo) |> slice_head(n = 10) |>
 knitr::kable(top10, align = "clllccc",
              caption = "Dez países com maior incidência estimada de TB por 100 mil hab., 2023.")
 
-  # tabela 17 de apoio a figura 16 (g_top_casos): 10 países com maior número de casos (#both options#)
+  # tabela 17 de apoio a figura 16 (g_top_casos): 10 países com maior número de casos
 top10_casos <- ranking |>
   mutate(rank_casos = rank(-e_inc_num, ties.method = "min"),
          pct_mundo  = e_inc_num / sum(e_inc_num, na.rm = TRUE) * 100) |>
@@ -895,7 +895,7 @@ comp <- bind_rows(
   reg |> filter(regiao == "Américas") |> transmute(year, local = "Américas", inc),
   global |> transmute(year, local = "Mundo", inc))
 
-  # figura 17: brasil x américas x mundo (#both options#)
+  # figura 17: brasil x américas x mundo
 comp <- comp |> mutate(local = factor(local, levels = c("Brasil", "Américas", "Mundo")))
 
     # cores: américas igual à figura 2 ('cores' vem do bloco dos boxplots)
@@ -929,7 +929,7 @@ g_brasil <- g_brasil + labs(title = "Brasil, Américas e mundo",
   subtitle = "Incidência por 100 mil hab., 2000-2023", caption = fonte)
 g_brasil
 
-  # tabela 18 de apoio a figura 17: incidência do brasil, américas e mundo (#both options#)
+  # tabela 18 de apoio a figura 17: incidência do brasil, américas e mundo
 tab_brasil <- comp |>
   filter(year %in% c(2000, 2010, 2019, 2023)) |>
   pivot_wider(names_from = year, values_from = inc, names_prefix = "y") |>
