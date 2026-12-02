@@ -1,8 +1,6 @@
-# =============================================================================
 # Carga global de tuberculose (OMS, 2000-2023) - aplicativo Shiny
 # CE302 - Trabalho final | dados: TidyTuesday 2025-11-11 (OMS)
 # Pacotes, dados e funções compartilhadas: R/00_utils.R; uma aba por módulo em R/mod_*.R
-# =============================================================================
 
 texto_sobre <- tagList(
   h5("Dados e métodos"),
@@ -15,9 +13,11 @@ texto_sobre <- tagList(
     "(nlme). Associações são ecológicas e não indicam causalidade. A taxa de detecção pode passar de 100%."),
   p("O aplicativo reproduz as análises do relatório científico que o acompanha."),
   h5("Declaração de uso de IA"),
-  p("Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para estruturar o código ",
-    "em R, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, ",
-    "a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores."),
+  p("Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para tirar dúvidas sobre ",
+    "pacotes do R, Git e GitHub, organizar o código e o repositório, montar o script de instalação dos ",
+    "pacotes, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, ",
+    "a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores, que também ",
+    "tomaram todas as decisões e escolhas do trabalho."),
   h5("Autores"),
   p("Amanda Cyntia Lima Fonseca Rodrigues, João Vitor Faria Cardoso, José Carlos Rodrigues Junior e ",
     "Gustavo Spier Fagundes. Docentes: Deisy Morselli Gysi e Wagner Hugo Bonat."))

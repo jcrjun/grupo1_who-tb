@@ -114,6 +114,14 @@ tab_1523 <- reg |>
             `Var. incid. (%)` = f((inc_2023 / inc_2015 - 1) * 100),
             `Mort. 2015` = f(mort_2015), `Mort. 2023` = f(mort_2023),
             `Var. mort. (%)` = f((mort_2023 / mort_2015 - 1) * 100))
+
+# mostra, no relatório, o trecho do script que gera cada figura (sem executar nada)
+codigo_script <- function(inicio, objeto) {
+  x <- readLines("analysis_tb_v12.R", encoding = "UTF-8", warn = FALSE)
+  i <- grep(inicio, x, fixed = TRUE)[1]
+  j <- which(x == objeto); j <- j[j >= i][1]
+  x[i:(j - 1)]
+}
 ```
 
 Discentes: Amanda Cyntia Lima Fonseca Rodrigues, João Vitor Faria Cardoso, José Carlos Rodrigues Junior e Gustavo Spier Fagundes.
@@ -162,7 +170,7 @@ em que $M_{it}$ é a mortalidade por 100 mil, $D_{it}$ a taxa de detecção (%) 
 
 ## Reprodutibilidade {#sec-reprod}
 
-As análises foram feitas em R [@rcore2022], com os pacotes do `tidyverse` [@wickham2019], `broom`, `nlme`, `countrycode` e `plotly`. Os mapas usam polígonos do pacote `maps` combinados aos códigos ISO3 do `countrycode`; países sem correspondência ou sem dado aparecem em cinza. As figuras interativas (animação e mapa) foram feitas com `plotly` e funcionam na versão HTML do relatório. O relatório é dinâmico (Quarto): tabelas, figuras e os números do texto são gerados pelo código, disponível no repositório do projeto.
+As análises foram feitas em R [@rcore2022], com os pacotes do `tidyverse` [@wickham2019], `broom`, `nlme`, `countrycode` e `plotly`. Os mapas usam polígonos do pacote `maps` combinados aos códigos ISO3 do `countrycode`; países sem correspondência ou sem dado aparecem em cinza. As figuras interativas (animação e mapa) foram feitas com `plotly` e funcionam na versão HTML do relatório. O relatório é dinâmico (Quarto): tabelas, figuras e os números do texto são gerados pelo código, disponível no repositório do projeto. As figuras e tabelas são construídas no script `analysis_tb_v12.R`, carregado no início do relatório. O código de cada figura é exibido acima dela, lido diretamente desse script, e o código completo (incluindo a montagem das tabelas) está reproduzido no Apêndice (@sec-codigo).
 
 # Resultados e Discussão {#sec-resultados}
 
@@ -185,8 +193,15 @@ Mediana [Q1–Q3]: os valores entre colchetes são o primeiro (Q1) e o terceiro 
 Entre 2000 e 2023, a incidência global estimada de TB caiu de `r f(g00$inc)` para `r f(g23$inc)` casos por 100 mil habitantes (`r pc((g23$inc / g00$inc - 1) * 100)`), e a mortalidade caiu de `r f(g00$mort)` para `r f(g23$mort)` mortes por 100 mil (`r pc((g23$mort / g00$mort - 1) * 100)`) (@fig-global; @tbl-global). A mortalidade diminuiu, portanto, muito mais que a incidência. Em números absolutos, os casos estimados pouco mudaram (`r f(g00$e_inc_num / 1e6)` milhões em 2000 e `r f(g23$e_inc_num / 1e6)` milhões em 2023), porque a população cresceu; já as mortes caíram de `r f(g00$e_mort_num / 1e6)` para `r f(g23$e_mort_num / 1e6)` milhões. A proporção das mortes associadas ao HIV passou de `r f(g00$prop_hiv * 100)`% para `r f(g23$prop_hiv * 100)`%.
 
 ```{r}
+#| label: codigo-g1
+#| eval: false
+#| code: !expr codigo_script("dados_g1 <- global", "g1")
+```
+
+```{r}
 #| label: fig-global
 #| fig-cap: "Incidência e mortalidade globais de tuberculose, 2000–2023."
+#| echo: false
 g1
 ```
 
@@ -209,8 +224,15 @@ Esse padrão é compatível com o fato de a TB ser curável: o tratamento reduz 
 A queda, porém, não foi homogênea entre as regiões (@fig-regioes; @tbl-regioes). Em 2023, a África (`r f(rg("África", 2023, "inc"))`) e o Sudeste Asiático (`r f(rg("Sudeste Asiático", 2023, "inc"))`) tinham as maiores incidências, mais de oito vezes a da Europa (`r f(rg("Europa", 2023, "inc"))`). A mortalidade na África caiu de `r f(rg("África", 2000, "mort"))` para `r f(rg("África", 2023, "mort"))` por 100 mil, a maior redução absoluta entre as regiões, mas ainda deixou a região, junto com o Sudeste Asiático, com a mortalidade mais alta.
 
 ```{r}
+#| label: codigo-g2
+#| eval: false
+#| code: !expr codigo_script("dados_g2 <- reg", "g2")
+```
+
+```{r}
 #| label: fig-regioes
 #| fig-cap: "Incidência e mortalidade por região da OMS, 2000–2023."
+#| echo: false
 g2
 ```
 
@@ -257,8 +279,15 @@ Incid.: incidência; Mort.: mortalidade; Var.: variação percentual entre 2015 
 A regressão log-linear resume o ritmo médio de queda no período (@fig-tendencia; @tbl-tendencia). A mortalidade caiu em ritmo mais acelerado que a incidência em todas as regiões, e as menores quedas de incidência ocorreram nas Américas (`r pc(ta("Américas", "Incidência"))` ao ano) e no Mediterrâneo Oriental (`r pc(ta("Mediterrâneo Oriental", "Incidência"))` ao ano). Esses ritmos médios incluem o período da pandemia e devem ser lidos como resumo de longo prazo, não como previsão.
 
 ```{r}
+#| label: codigo-g-tend
+#| eval: false
+#| code: !expr codigo_script("dados_tend <- tend", "g_tend")
+```
+
+```{r}
 #| label: fig-tendencia
 #| fig-cap: "Variação média anual (%) da incidência e da mortalidade por região, com IC 95%."
+#| echo: false
 g_tend
 ```
 
@@ -276,11 +305,18 @@ knitr::kable(tab_tend, align = "llccc")
 IC: intervalo de confiança; os valores vêm do coeficiente do ano na regressão log-linear. Fonte: OMS.
 :::
 
-A variação anual global entre 2015 e 2023 evidencia a ruptura causada pela pandemia (@fig-ruptura). Entre 2016 e 2019, a mortalidade caía entre 5,6% e 6,5% ao ano. Em 2020, ela aumentou `r pc(rup$var_mort[rup$year == 2020])` e ficou praticamente estável em 2021 (`r pc(rup$var_mort[rup$year == 2021])`), retomando a queda em 2022 (`r pc(rup$var_mort[rup$year == 2022])`) e 2023 (`r pc(rup$var_mort[rup$year == 2023])`). A incidência, que vinha caindo entre 2% e 3% ao ano, subiu `r pc(rup$var_inc[rup$year == 2021])` em 2021 e `r pc(rup$var_inc[rup$year == 2022])` em 2022, e ficou praticamente estável em 2023 (`r pc(rup$var_inc[rup$year == 2023])`). Isso é coerente com a descrição de que os serviços de TB foram desproporcionalmente afetados pela COVID-19 [@pai2022] e com a redução do diagnóstico nesses anos, que a OMS aponta como distância de cerca de 4 milhões entre casos estimados e notificados em 2020–2021, caindo para cerca de 2,7 milhões em 2023 [@who2024]. Como as séries são estimativas modeladas, parte da ruptura reflete também como a OMS incorpora a queda de notificações nos modelos, e os dados aqui analisados não permitem separar o efeito real da pandemia do efeito dos métodos de estimativa.
+A variação anual global entre 2015 e 2023 evidencia a ruptura causada pela pandemia (@fig-ruptura). Entre 2016 e 2019, a mortalidade caía entre `r pc(min(abs(rup$var_mort[rup$year %in% 2016:2019])))` e `r pc(max(abs(rup$var_mort[rup$year %in% 2016:2019])))` ao ano. Em 2020, ela aumentou `r pc(rup$var_mort[rup$year == 2020])` e ficou praticamente estável em 2021 (`r pc(rup$var_mort[rup$year == 2021])`), retomando a queda em 2022 (`r pc(rup$var_mort[rup$year == 2022])`) e 2023 (`r pc(rup$var_mort[rup$year == 2023])`). A incidência, que vinha caindo entre `r pc(min(abs(rup$var_inc[rup$year %in% 2016:2019])))` e `r pc(max(abs(rup$var_inc[rup$year %in% 2016:2019])))` ao ano, subiu `r pc(rup$var_inc[rup$year == 2021])` em 2021 e `r pc(rup$var_inc[rup$year == 2022])` em 2022, e ficou praticamente estável em 2023 (`r pc(rup$var_inc[rup$year == 2023])`). Isso é coerente com a descrição de que os serviços de TB foram desproporcionalmente afetados pela COVID-19 [@pai2022] e com a redução do diagnóstico nesses anos, que a OMS aponta como distância de cerca de 4 milhões entre casos estimados e notificados em 2020–2021, caindo para cerca de 2,7 milhões em 2023 [@who2024]. Como as séries são estimativas modeladas, parte da ruptura reflete também como a OMS incorpora a queda de notificações nos modelos, e os dados aqui analisados não permitem separar o efeito real da pandemia do efeito dos métodos de estimativa.
+
+```{r}
+#| label: codigo-g3
+#| eval: false
+#| code: !expr codigo_script("rup <- global", "g3")
+```
 
 ```{r}
 #| label: fig-ruptura
 #| fig-cap: "Variação anual global (%) da incidência e da mortalidade, 2015–2023."
+#| echo: false
 g3
 ```
 
@@ -305,8 +341,15 @@ n: número de países com dado; H: estatística do teste; gl: graus de liberdade
 As distribuições são fortemente assimétricas e se sobrepõem entre regiões (@fig-dist, @fig-dens e @fig-regioes-box), o que justifica o uso de métodos não paramétricos. A mediana da incidência em 2023 foi de `r f(md("Sudeste Asiático", "e_inc_100k"))` por 100 mil no Sudeste Asiático e `r f(md("África", "e_inc_100k"))` na África, contra `r f(md("Europa", "e_inc_100k"))` na Europa (@tbl-resumo). Há grande heterogeneidade *dentro* das regiões: na África e no Pacífico Ocidental, por exemplo, convivem países de incidência baixa e muito alta. Isso indica que o progresso exige estratégias adaptadas ao contexto de cada país, e não apenas metas regionais ou globais [@reid2019].
 
 ```{r}
+#| label: codigo-g-viol
+#| eval: false
+#| code: !expr codigo_script("g_viol <- d23", "g_viol")
+```
+
+```{r}
 #| label: fig-dist
 #| fig-cap: "Distribuição da incidência por região (violino e boxplot, escala log), 2023."
+#| echo: false
 g_viol
 ```
 
@@ -315,8 +358,15 @@ O violino mostra a densidade; a caixa, a mediana e os quartis. Escala logarítmi
 :::
 
 ```{r}
+#| label: codigo-g-dens
+#| eval: false
+#| code: !expr codigo_script("g_dens <- d23", "g_dens")
+```
+
+```{r}
 #| label: fig-dens
 #| fig-cap: "Densidade da incidência por região (escala log), 2023."
+#| echo: false
 g_dens
 ```
 
@@ -325,8 +375,15 @@ Cada curva representa a distribuição da incidência entre os países da regiã
 :::
 
 ```{r}
+#| label: codigo-g4
+#| eval: false
+#| code: !expr codigo_script("dados_g4 <- d23", "g4")
+```
+
+```{r}
 #| label: fig-regioes-box
 #| fig-cap: "Distribuição dos países em cada região, 2023."
+#| echo: false
 g4
 ```
 
@@ -347,8 +404,15 @@ Mediana [Q1–Q3]: os valores entre colchetes são o primeiro (Q1) e o terceiro 
 O teste de Dunn com correção de Holm (@fig-dunn) mostrou que `r inc_sig` das 15 comparações foram significativas para a incidência, `r mort_sig` para a mortalidade e apenas `r cdr_sig` para a taxa de detecção. Os dois grupos de maior carga, África e Sudeste Asiático, não diferem entre si em incidência nem em mortalidade, e ambos diferem das Américas, do Mediterrâneo Oriental e da Europa. O Pacífico Ocidental ocupa uma posição intermediária, sem diferença significativa em relação ao Sudeste Asiático e ao Mediterrâneo Oriental. Para a detecção, as medianas regionais ficaram entre `r f(min(sapply(unique(d23$regiao), md, v = "c_cdr")))`% e `r f(max(sapply(unique(d23$regiao), md, v = "c_cdr")))`%, e as diferenças significativas são poucas. As tabelas completas das comparações estão no @sec-apendice.
 
 ```{r}
+#| label: codigo-g-dunn
+#| eval: false
+#| code: !expr codigo_script("dunn_fig <- map_dfr", "g_dunn")
+```
+
+```{r}
 #| label: fig-dunn
 #| fig-cap: "Teste de Dunn com correção de Holm: comparações par a par entre regiões, 2023."
+#| echo: false
 g_dunn
 ```
 
@@ -363,8 +427,15 @@ A participação do HIV nas mortes por TB mudou de forma muito diferente entre a
 Em termos absolutos, as mortes por TB em pessoas com HIV somaram `r f(hiv23 / 1e3)` mil em 2023, `r pc(abs((hiv23 / hiv10 - 1) * 100))` menos que em 2010 (`r f(hiv10 / 1e3)` mil), o equivalente a `r f(g23$prop_hiv * 100)`% da mortalidade total por TB. A queda expressiva da mortalidade por TB em pessoas com HIV é compatível com a expansão da TARV, que reduz o risco de a infecção latente evoluir para doença ativa [@lawn2010; @lawn2015]. Como o HIV é o mais potente fator de risco para a progressão para TB ativa [@pawlowski2012], a queda da participação do HIV nas regiões de maior carga é compatível com a redução da mortalidade total observada na África. O banco não permite, contudo, separar os efeitos do controle do HIV, do tratamento da TB e de mudanças nos métodos de estimativa. Essa dependência entre as duas epidemias aponta também uma vulnerabilidade: como a carga de TB em pessoas com HIV está fortemente ligada à cobertura de TARV, cortes no financiamento dos programas de HIV podem reverter parte dos ganhos [@clark2025; @mandal2025].
 
 ```{r}
+#| label: codigo-g5
+#| eval: false
+#| code: !expr codigo_script("dados_g5 <- reg", "g5")
+```
+
+```{r}
 #| label: fig-hiv
 #| fig-cap: "Percentual das mortes por TB associadas ao HIV, por região, 2000–2023."
+#| echo: false
 g5
 ```
 
@@ -387,8 +458,15 @@ knitr::kable(tab_cor, align = "lccc")
 :::
 
 ```{r}
+#| label: codigo-g6
+#| eval: false
+#| code: !expr codigo_script("destaques <- c(", "g6")
+```
+
+```{r}
 #| label: fig-det
 #| fig-cap: "Taxa de detecção e mortalidade por país (escala log), 2023."
+#| echo: false
 g6
 ```
 
@@ -399,8 +477,15 @@ Cada ponto é um país; o tamanho é proporcional à população. Escala logarí
 A @fig-anim mostra a mesma relação para todos os anos, com o tamanho de cada bolha proporcional à população do país. Ela é interativa: é possível pausar, escolher o ano e passar o mouse sobre cada país. Permite acompanhar como a relação entre detecção e mortalidade se desloca entre 2000 e 2023, em particular no período da pandemia.
 
 ```{r}
+#| label: codigo-anim-cdr
+#| eval: false
+#| code: !expr codigo_script("d_anim <- tb", "anim_cdr")
+```
+
+```{r}
 #| label: fig-anim
 #| fig-cap: "Taxa de detecção e mortalidade por país ao longo dos anos (interativa na versão HTML)."
+#| echo: false
 anim_cdr
 ```
 
@@ -408,7 +493,7 @@ anim_cdr
 Cada bolha é um país; o tamanho é proporcional à população; a cor indica a região da OMS. Fonte: OMS.
 :::
 
-O modelo misto, que usa todos os anos, confirma a associação (@tbl-modelo). Cada aumento de 1 ponto percentual na detecção associou-se a uma variação de `r f(pct1["est."])`% (IC 95%: `r f(pct1["lower"])`; `r f(pct1["upper"])`) na mortalidade, ajustando por ano; um aumento de 10 pontos percentuais corresponde a `r f(pct10["est."])`%. O efeito do ano indica variação média de `r f(pct_ano_m)`% ao ano na mortalidade, com a detecção mantida constante. A correlação intraclasse foi de `r f(icc)`, isto é, mais de 95% da variação da mortalidade vem de diferenças *entre* países (nível basal de cada país), e não de variações ao longo do tempo dentro do mesmo país.
+O modelo misto, que usa todos os anos, confirma a associação (@tbl-modelo). Cada aumento de 1 ponto percentual na detecção associou-se a uma variação de `r f(pct1["est."])`% (IC 95%: `r f(pct1["lower"])`; `r f(pct1["upper"])`) na mortalidade, ajustando por ano; um aumento de 10 pontos percentuais corresponde a `r f(pct10["est."])`%. O efeito do ano indica variação média de `r f(pct_ano_m)`% ao ano na mortalidade, com a detecção mantida constante. A correlação intraclasse foi de `r f(icc)`, isto é, cerca de `r round(icc * 100)`% da variação da mortalidade vem de diferenças *entre* países (nível basal de cada país), e não de variações ao longo do tempo dentro do mesmo país.
 
 ```{r}
 #| label: tbl-modelo
@@ -423,8 +508,15 @@ p.p.: ponto percentual; IC: intervalo de confiança. Os efeitos são expressos c
 A @fig-modelo mostra a mortalidade esperada segundo a taxa de detecção, em 2023, com banda de 95% construída a partir da matriz de covariância dos efeitos fixos.
 
 ```{r}
+#| label: codigo-g-m1
+#| eval: false
+#| code: !expr codigo_script("nd <- tibble(", "g_m1")
+```
+
+```{r}
 #| label: fig-modelo
 #| fig-cap: "Mortalidade esperada por 100 mil segundo a taxa de detecção, a partir do modelo misto (ano: 2023; escala log)."
+#| echo: false
 g_m1
 ```
 
@@ -439,8 +531,15 @@ Esses resultados são associações ecológicas, medidas em nível de país, e n
 A distribuição geográfica confirma a concentração da carga na África Subsaariana e no Sul e Sudeste da Ásia (@fig-mapa). Em 2023, as maiores taxas de incidência foram estimadas para Ilhas Marshall, Lesoto e Filipinas, enquanto o maior número de casos estimados esteve na Índia (`r f(max(d23$e_inc_num) / 1e6)` milhões), seguida de Indonésia, China, Filipinas e Paquistão (@fig-ranking-taxa; @fig-ranking-casos). Os dois rankings diferem porque taxas altas em países pequenos geram poucos casos, enquanto países muito populosos concentram o número absoluto.
 
 ```{r}
+#| label: codigo-g-mapa-inc
+#| eval: false
+#| code: !expr codigo_script("mapa <- function(", "g_mapa_inc")
+```
+
+```{r}
 #| label: fig-mapa
 #| fig-cap: "Incidência de TB por país, 2023 (escala log)."
+#| echo: false
 g_mapa_inc
 ```
 
@@ -451,8 +550,15 @@ Taxa por 100 mil habitantes em escala logarítmica; países sem dado aparecem em
 A versão interativa do mapa (@fig-mapa-int) permite identificar cada país ao passar o mouse; a escala é o logaritmo (base 10) da incidência.
 
 ```{r}
+#| label: codigo-mapa-int
+#| eval: false
+#| code: !expr codigo_script("d_mapa <- d23", "mapa_int")
+```
+
+```{r}
 #| label: fig-mapa-int
 #| fig-cap: "Mapa interativo da incidência de TB por país, 2023 (log10 da taxa por 100 mil)."
+#| echo: false
 mapa_int
 ```
 
@@ -463,8 +569,15 @@ log10: logaritmo na base 10; países com incidência estimada igual a zero foram
 A variação da incidência entre 2022 e 2023 foi heterogênea (@fig-mapa-var). Entre os países com pelo menos 1.000 casos estimados, o maior aumento relativo foi o de `r var_pais$country[which.max(var_pais$var)]` (`r pc(max(var_pais$var))`) e a maior queda, a de `r var_pais$country[which.min(var_pais$var)]` (`r pc(min(var_pais$var))`) (@tbl-var23). Variações anuais de estimativas modeladas devem ser interpretadas com cautela, pois podem refletir revisões metodológicas.
 
 ```{r}
+#| label: codigo-g-mapa-var
+#| eval: false
+#| code: !expr codigo_script("var23 <- tb", "g_mapa_var")
+```
+
+```{r}
 #| label: fig-mapa-var
 #| fig-cap: "Variação percentual da incidência entre 2022 e 2023 (escala limitada a ±20%)."
+#| echo: false
 g_mapa_var
 ```
 
@@ -483,14 +596,28 @@ Apenas países com pelo menos 1.000 casos estimados; incidência por 100 mil hab
 :::
 
 ```{r}
+#| label: codigo-g-top-taxa
+#| eval: false
+#| code: !expr codigo_script("top_taxa  <- ranking", "g_top_taxa")
+```
+
+```{r}
 #| label: fig-ranking-taxa
 #| fig-cap: "Países com maiores taxas de incidência, 2023."
+#| echo: false
 g_top_taxa
+```
+
+```{r}
+#| label: codigo-g-top-casos
+#| eval: false
+#| code: !expr codigo_script("figura 16", "g_top_casos")
 ```
 
 ```{r}
 #| label: fig-ranking-casos
 #| fig-cap: "Países com maiores números de casos estimados de tuberculose, 2023."
+#| echo: false
 g_top_casos
 ```
 
@@ -501,8 +628,15 @@ Dez países em cada ranking; as cores indicam a região da OMS. Fonte: OMS.
 O Brasil teve incidência estimada de `r f(cb("Brasil", 2000))` por 100 mil em 2000 e `r f(cb("Brasil", 2023))` em 2023, ou seja, praticamente estável no período, enquanto a incidência média das Américas passou de `r f(cb("Américas", 2000))` para `r f(cb("Américas", 2023))` e a do mundo, de `r f(cb("Mundo", 2000))` para `r f(cb("Mundo", 2023))` (@fig-brasil; @tbl-brasil). A incidência brasileira caiu até 2010 (`r f(cb("Brasil", 2010))`) e subiu desde então (`r f(cb("Brasil", 2019))` em 2019 e `r f(cb("Brasil", 2023))` em 2023); as Américas também subiram após 2019. Esse comportamento é de estagnação, e não de queda contínua. A taxa de detecção brasileira ficou em torno de `r f(br_mort$c_cdr[br_mort$year == 2023])`% em 2023 e a mortalidade estimada, em `r f(br_mort$e_mort_100k[br_mort$year == 2023])` por 100 mil, contra `r f(br_mort$e_mort_100k[br_mort$year == 2019])` em 2019. Esse aumento da mortalidade estimada merece cautela, pois depende dos métodos de estimativa da OMS e precisaria ser confrontado com os dados nacionais de mortalidade.
 
 ```{r}
+#| label: codigo-g-brasil
+#| eval: false
+#| code: !expr codigo_script("comp <- bind_rows(", "g_brasil")
+```
+
+```{r}
 #| label: fig-brasil
 #| fig-cap: "Incidência no Brasil, nas Américas e no mundo, 2000–2023."
+#| echo: false
 g_brasil
 ```
 
@@ -522,7 +656,7 @@ A região das Américas inclui o Brasil. Fonte: OMS.
 
 ## Limitações {#sec-limitacoes}
 
-Os resultados devem ser lidos com as seguintes limitações. Primeiro, incidência e mortalidade são estimativas modeladas pela OMS, com incerteza que não foi propagada para as análises, e que podem ser revisadas em edições futuras [@who2024]. Segundo, o painel é desbalanceado, e as análises de 2023 usam uma linha por país, com `r nrow(d23) - sum(!is.na(d23$c_cdr))` países sem taxa de detecção. Terceiro, a taxa de detecção ultrapassa 100% em `r n_cdr100` países em 2023, o que reflete erros na estimativa de incidência, notificações de casos de anos anteriores ou de fora do período, e não uma detecção "excessiva"; esses valores foram mantidos como fornecidos. Quarto, as associações são ecológicas e não causais, e a letalidade é parcialmente mecânica, pois deriva da razão entre mortalidade e incidência estimadas. Quinto, a proporção de mortes associadas ao HIV foi calculada como razão entre a mortalidade por TB-HIV e a total; a diferença máxima em relação à soma dos componentes foi de 1,62% (em 2020), com efeito desprezível nos resultados. Sexto, o modelo misto usa intercepto aleatório e não modela autocorrelação temporal nem efeitos de região, e a pandemia não foi tratada como variável explícita. Por fim, não foram incluídos fatores de risco relevantes para a TB, como tabagismo, consumo de álcool e diabetes, nem a resistência a medicamentos [@farhat2024].
+Os resultados devem ser lidos com as seguintes limitações. Primeiro, incidência e mortalidade são estimativas modeladas pela OMS, com incerteza que não foi propagada para as análises, e que podem ser revisadas em edições futuras [@who2024]. Segundo, o painel é desbalanceado, e as análises de 2023 usam uma linha por país, com `r nrow(d23) - sum(!is.na(d23$c_cdr))` países sem taxa de detecção. Terceiro, a taxa de detecção ultrapassa 100% em `r n_cdr100` países em 2023, o que reflete erros na estimativa de incidência, notificações de casos de anos anteriores ou de fora do período, e não uma detecção "excessiva"; esses valores foram mantidos como fornecidos. Quarto, as associações são ecológicas e não causais, e a letalidade é parcialmente mecânica, pois deriva da razão entre mortalidade e incidência estimadas. Quinto, a proporção de mortes associadas ao HIV foi calculada como razão entre a mortalidade por TB-HIV e a total; a diferença máxima em relação à soma dos componentes foi de `r f(max_dif_pct)`% (em `r ano_max_dif`), com efeito desprezível nos resultados. Sexto, o modelo misto usa intercepto aleatório e não modela autocorrelação temporal nem efeitos de região, e a pandemia não foi tratada como variável explícita. Por fim, não foram incluídos fatores de risco relevantes para a TB, como tabagismo, consumo de álcool e diabetes, nem a resistência a medicamentos [@farhat2024].
 
 # Conclusão {#sec-conclusao}
 
@@ -536,7 +670,7 @@ Esses resultados se referem a dados até 2023, anteriores aos cortes recentes no
 
 # Declaração de uso de IA {.unnumbered}
 
-Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para estruturar o código em R, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores. <!-- AJUSTAR conforme o uso real do grupo -->
+Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para tirar dúvidas sobre pacotes do R, Git e GitHub, organizar o código e o repositório, montar o script de instalação dos pacotes, sugerir formatos de tabelas e figuras e corrigir gramática e ortografia do texto. As análises, a escrita do texto, a interpretação e a revisão final são de responsabilidade dos autores, que também tomaram todas as decisões e escolhas do trabalho.
 
 # Apêndice: comparações par a par (Dunn) {#sec-apendice}
 
@@ -546,6 +680,18 @@ Ferramentas de IA generativa (Claude, da Anthropic) foram usadas como apoio para
 tab_dunn("e_mort_100k", "mortalidade")
 tab_dunn("e_inc_100k",  "incidência")
 tab_dunn("c_cdr",       "taxa de detecção")
+```
+
+# Apêndice: código da análise {#sec-codigo}
+
+O código completo das análises, tabelas e figuras deste relatório está no script `analysis_tb_v12.R`, reproduzido abaixo e disponível no repositório do projeto.
+
+```{r}
+#| label: codigo-analise
+#| file: analysis_tb_v12.R
+#| eval: false
+#| code-fold: true
+#| code-summary: "Ver o script de análise completo"
 ```
 
 # Referências {.unnumbered}
