@@ -124,7 +124,7 @@ codigo_script <- function(inicio, objeto) {
 }
 ```
 
-Discentes: Amanda Cyntia Lima Fonseca Rodrigues, João Vitor Faria Cardoso, José Carlos Rodrigues Junior e Gustavo Spier Fagundes.
+Discentes: Amanda Cyntia Lima Fonseca Rodrigues, Gustavo Spier Fagundes, João Vitor Faria Cardoso e José Carlos Rodrigues Junior.
 
 Docentes: Deisy Morselli Gysi e Wagner Hugo Bonat.
 
