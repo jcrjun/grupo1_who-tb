@@ -24,7 +24,6 @@ Trabalho final da disciplina **CE302 - Elementos de Programação para Estatíst
 
 - **Aplicativo Shiny:** [Tuberculose no mundo (OMS, 2000–2023)](https://amandaa8888.shinyapps.io/who-tb/)
 - **Relatório (HTML):** [Evolução da carga global de tuberculose, 2000–2023](https://jcrjun.github.io/grupo1_who-tb/)
-- **Vídeo no YouTube:** [Apresentação do trabalho (CE302, grupo 1)](https://youtu.be/UbO3ovvhvmU)
 
 ## Banco de dados
 
